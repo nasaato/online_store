@@ -39,3 +39,28 @@ class ProductOut(BaseModel):
     price: Decimal  # в JSON приходит строкой, например "2500.00"
     stock: int
     category_id: int
+
+
+class CartAdd(BaseModel):
+    product_id: int
+    quantity: int = Field(default=1, ge=1, le=1000)
+
+
+class CartUpdate(BaseModel):
+    quantity: int = Field(ge=1, le=1000)
+
+
+class CartLine(BaseModel):
+    id: int
+    product_id: int
+    name: str
+    price: Decimal
+    quantity: int
+    stock: int
+    available: bool  # False, если товар удалён из каталога
+    line_total: Decimal
+
+
+class CartOut(BaseModel):
+    items: list[CartLine]
+    total: Decimal
