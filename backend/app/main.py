@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import models  # noqa: F401  (чтобы SQLAlchemy узнала о таблицах)
+from app import auth, models  # noqa: F401  (models: чтобы SQLAlchemy узнала о таблицах)
 from app.config import FRONTEND_ORIGIN
 from app.database import Base, engine
+from app.errors import setup_errors
 
 
 @asynccontextmanager
@@ -24,6 +25,8 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+setup_errors(app)
+app.include_router(auth.router)
 
 
 @app.get("/health")
