@@ -1,0 +1,31 @@
+"""Точка входа: создаёт приложение."""
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import models  # noqa: F401  (чтобы SQLAlchemy узнала о таблицах)
+from app.config import FRONTEND_ORIGIN
+from app.database import Base, engine
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(engine)  # создаёт недостающие таблицы при старте
+    yield
+
+
+app = FastAPI(title="Shop API", lifespan=lifespan)
+
+# Запросы из браузера разрешены только с нашего фронтенда, без "*"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[FRONTEND_ORIGIN],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
