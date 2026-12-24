@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import auth, cart, catalog, models, orders  # noqa: F401  (models: чтобы SQLAlchemy узнала о таблицах)
+from app import admin, auth, cart, catalog, models, orders  # noqa: F401  (models: чтобы SQLAlchemy узнала о таблицах)
 from app.config import FRONTEND_ORIGIN
 from app.database import Base, engine
 from app.errors import setup_errors
@@ -30,6 +30,7 @@ app.include_router(auth.router)
 app.include_router(catalog.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

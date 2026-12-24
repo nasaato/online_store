@@ -83,3 +83,12 @@ class OrderOut(BaseModel):
     total: Decimal
     created_at: datetime
     items: list[OrderLine]
+
+
+class ProductIn(BaseModel):
+    """Данные товара от администратора."""
+    name: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    stock: int = Field(ge=0, le=1_000_000)
+    category_id: int
