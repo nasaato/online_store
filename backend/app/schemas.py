@@ -1,4 +1,5 @@
 """Какие данные принимает и отдаёт API."""
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -64,3 +65,21 @@ class CartLine(BaseModel):
 class CartOut(BaseModel):
     items: list[CartLine]
     total: Decimal
+
+
+class OrderLine(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    product_id: int
+    product_name: str
+    price: Decimal
+    quantity: int
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    total: Decimal
+    created_at: datetime
+    items: list[OrderLine]
