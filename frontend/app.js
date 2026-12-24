@@ -108,8 +108,15 @@ async function productPage(id) {
 }
 
 async function loginPage() {
-  const email = el("input", { type: "email", required: true, placeholder: "Email" });
-  const password = el("input", { type: "password", required: true, minLength: 8, placeholder: "Пароль (от 8 символов)" });
+  const email = el("input", {
+    type: "email", required: true, maxLength: 255, placeholder: "name@mail.com",
+    pattern: "[^@\\s]+@[^@\\s]+\\.[^@\\s]+", title: "Например: name@mail.com",
+  });
+  const password = el("input", {
+    type: "password", required: true, minLength: 8, maxLength: 128,
+    placeholder: "Пароль (от 8 символов)",
+  });
+
   async function enter(path) {
     const data = await api(path, "POST", { email: email.value, password: password.value });
     localStorage.setItem("token", data.token);
@@ -117,9 +124,14 @@ async function loginPage() {
     drawNav();
     go("#/");
   }
-  return [el("h1", {}, "Вход и регистрация"),
-    form("Войти", [email, password], () => enter("/auth/login")),
-    el("p", {}, button("Зарегистрироваться", () => enter("/auth/register")))];
+
+  const loginForm = form("Войти", [email, password], () => enter("/auth/login"));
+  const register = button("Зарегистрироваться", async () => {
+    // reportValidity проверяет поля и показывает подсказку у неверного
+    if (loginForm.reportValidity()) await enter("/auth/register");
+  });
+
+  return [el("h1", {}, "Вход и регистрация"), loginForm, el("p", {}, register)];
 }
 
 async function cartPage() {
