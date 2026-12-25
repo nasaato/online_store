@@ -16,6 +16,9 @@ function el(tag, props = {}, ...children) {
 }
 
 const money = (value) => Number(value).toLocaleString("ru-RU") + " сом";
+const date = (value) => new Date(value + "Z").toLocaleString("ru-RU", {
+  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+});
 const price = (value) => el("span", { className: "price" }, money(value));
 const link = (href, text) => el("a", { href }, text);
 const go = (hash) => (location.hash === hash ? render() : (location.hash = hash));
@@ -154,13 +157,17 @@ async function cartPage() {
 
 async function ordersPage() {
   const orders = await api("/orders");
-  return [el("h1", {}, "Мои заказы"), ...(orders.length ? orders.map((o) => el("div", { className: "row" },
-    link("#/order/" + o.id, "Заказ № " + o.id), el("span", {}, money(o.total)))) : [el("p", {}, "Заказов пока нет")])];
+  const rows = orders.map((o) => el("div", { className: "row" },
+    link("#/order/" + o.id, "Заказ № " + o.id),
+    el("span", {}, date(o.created_at)),
+    el("span", {}, money(o.total))));
+  return [el("h1", {}, "Мои заказы"), ...(rows.length ? rows : [el("p", {}, "Заказов пока нет")])];
 }
 
 async function orderPage(id) {
   const order = await api("/orders/" + id);
   return [el("h1", {}, "Заказ № " + order.id),
+    el("p", {}, "Оформлен: " + date(order.created_at)),
     ...order.items.map((i) => el("div", { className: "row" },
       el("b", {}, i.product_name), el("span", {}, `${money(i.price)} × ${i.quantity}`))),
     el("h2", {}, "Итого: " + money(order.total))];
