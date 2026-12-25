@@ -4,7 +4,7 @@
 
 - Сайт: https://nasaato.github.io/online_store/
 - API: https://online-store-tmyf.onrender.com (документация: `/docs`)
-- Видео: ССЫЛКА_НА_YOUTUBE
+- Видео: https://youtu.be/k2_EGITW0wE
 
 Бесплатный сервер Render засыпает без запросов, поэтому первое открытие может занять около минуты.
 
@@ -67,6 +67,12 @@ cd backend
 pytest -v
 ```
 
+
+## Схема базы данных
+
+![Схема базы данных](docs/db-schema.png)
+
+
 Тесты используют временную базу SQLite и не трогают данные в PostgreSQL.
 
 ## API
@@ -79,6 +85,7 @@ pytest -v
 | `GET /cart`, `POST /cart/items`, `PATCH`/`DELETE /cart/items/{id}` | корзина | вошедший |
 | `POST /orders`, `GET /orders`, `GET /orders/{id}` | заказы | вошедший |
 | `POST /products`, `PUT`/`DELETE /products/{id}` | управление товарами | admin |
+| `GET /admin/deleted-products`, `POST /admin/deleted-products/{id}/restore` | список удалённых товаров и восстановление | admin |
 
 Ошибки возвращаются в формате `{"error": "..."}`.
 
