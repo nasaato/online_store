@@ -190,7 +190,16 @@ async function adminPage(editId) {
     el("b", {}, p.name), el("span", {}, `${money(p.price)}, остаток ${p.stock}`),
     el("span", {}, link("#/admin/" + p.id, "Изменить"), " ",
       button("Удалить", async () => { await api("/products/" + p.id, "DELETE"); go("#/admin"); }))));
-  return [el("h1", {}, current ? "Изменить товар" : "Новый товар"), editor, el("h2", {}, "Товары"), ...rows];
+  const deleted = await api("/admin/deleted-products");
+  const trash = deleted.map((p) => el("div", { className: "row" },
+    el("b", {}, p.name), el("span", {}, money(p.price)),
+    button("Восстановить", async () => {
+      await api(`/admin/deleted-products/${p.id}/restore`, "POST");
+      await render();
+    })));
+  return [el("h1", {}, current ? "Изменить товар" : "Новый товар"), editor,
+    el("h2", {}, "Товары"), ...rows,
+    el("h2", {}, "Удалённые"), ...(trash.length ? trash : [el("p", {}, "Пусто")])];
 }
 
 const pages = { "": catalogPage, product: productPage, login: loginPage, cart: cartPage,

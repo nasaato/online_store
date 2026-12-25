@@ -31,6 +31,7 @@ app.include_router(catalog.router)
 app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(admin.router)
+app.include_router(admin.trash_router)
 
 
 @app.get("/health")

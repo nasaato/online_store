@@ -1,5 +1,6 @@
 """Управление товарами. Только для роли admin."""
 from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -47,3 +48,22 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
     find_product(db, product_id).is_active = False  # мягкое удаление
     db.commit()
     return Response(status_code=204)
+
+trash_router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
+
+
+@trash_router.get("/deleted-products", response_model=list[ProductOut])
+def list_deleted(db: Session = Depends(get_db)):
+    return db.scalars(
+        select(Product).where(Product.is_active.is_(False)).order_by(Product.id)
+    ).all()
+
+
+@trash_router.post("/deleted-products/{product_id}/restore", response_model=ProductOut)
+def restore_product(product_id: int, db: Session = Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None or product.is_active:
+        raise HTTPException(404, "Удалённый товар не найден")
+    product.is_active = True
+    db.commit()
+    return product

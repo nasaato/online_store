@@ -1,3 +1,7 @@
+from app.database import SessionLocal
+from app.models import User
+
+
 def add_to_cart(client, headers, quantity):
     return client.post("/cart/items", json={"product_id": 1, "quantity": quantity}, headers=headers)
 
@@ -61,3 +65,15 @@ def test_regular_user_cannot_create_product(client, make_user):
     product = {"name": "Коврик", "price": 500, "stock": 1, "category_id": 1}
     response = client.post("/products", json=product, headers=make_user())
     assert response.status_code == 403
+
+
+def test_admin_can_restore_product(client, make_user):
+    headers = make_user("admin@example.com")
+    with SessionLocal.begin() as db:
+        db.query(User).filter_by(email="admin@example.com").update({"role": "admin"})
+
+    assert client.delete("/products/1", headers=headers).status_code == 204
+    assert client.get("/products/1").status_code == 404
+    response = client.post("/admin/deleted-products/1/restore", headers=headers)
+    assert response.status_code == 200
+    assert client.get("/products/1").status_code == 200
